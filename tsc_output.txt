@@ -1,0 +1,19 @@
+﻿.next/types/validator.ts(279,31): error TS2344: Type 'typeof import("C:/Users/Tessl/OneDrive/Desktop/Moyo trail/app/api/admin/products/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/admin/products/[id]">'.
+  Types of property 'PUT' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ product: { id: string; name: string; slug: string; description: string; createdAt: Date; updatedAt: Date; ... 6 more ...; categoryId: string; }; }> | NextResponse<...>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+app/account/page.tsx(47,35): error TS2322: Type '() => Promise<{ error: string; }>' is not assignable to type 'string | ((formData: FormData) => void | Promise<void>) | undefined'.
+  Type '() => Promise<{ error: string; }>' is not assignable to type '(formData: FormData) => void | Promise<void>'.
+    Type 'Promise<{ error: string; }>' is not assignable to type 'void | Promise<void>'.
+      Type 'Promise<{ error: string; }>' is not assignable to type 'Promise<void>'.
+        Type '{ error: string; }' is not assignable to type 'void'.
+app/api/payments/callback/flutterwave/route.ts(38,17): error TS2322: Type '{ transactionId: string; }' is not assignable to type 'PaymentWhereUniqueInput'.
+  Type '{ transactionId: string; }' is not assignable to type '{ id: string; orderId: string; } & { id?: string | undefined; orderId?: string | undefined; AND?: PaymentWhereInput | PaymentWhereInput[] | undefined; ... 10 more ...; order?: (Without<...> & OrderWhereInput) | ... 1 more ... | undefined; }'.
+    Type '{ transactionId: string; }' is missing the following properties from type '{ id: string; orderId: string; }': id, orderId
+app/api/payments/webhook/flutterwave/route.ts(56,41): error TS2339: Property 'user' does not exist on type '{ address: { id: string; userId: string; fullName: string; phone: string; addressLine1: string; addressLine2: string | null; city: string; state: string | null; postalCode: string; country: string; isDefault: boolean; }; items: ({ ...; } & { ...; })[]; payment: { ...; } | null; } & { ...; }'.
+app/api/payments/webhook/flutterwave/route.ts(57,42): error TS2339: Property 'user' does not exist on type '{ address: { id: string; userId: string; fullName: string; phone: string; addressLine1: string; addressLine2: string | null; city: string; state: string | null; postalCode: string; country: string; isDefault: boolean; }; items: ({ ...; } & { ...; })[]; payment: { ...; } | null; } & { ...; }'.
+components/admin/product-form.tsx(50,61): error TS7006: Parameter 'img' implicitly has an 'any' type.
+components/ui/search-input.tsx(21,30): error TS2554: Expected 1 arguments, but got 0.

@@ -1,0 +1,20 @@
+ Project URL: https://vbicbycovrzcakwwdaqr.supabase.co
+
+ Publishable API Key:sb_publishable_dAiD6ABIKHwb0gaTfg1Ocg_mg6BXJ77
+
+ password:0601870071@Account
+
+ Api key: sb_publishable_dAiD6ABIKHwb0gaTfg1Ocg_mg6BXJ77
+
+ anon public key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZiaWNieWNvdnJ6Y2Frd3dkYXFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc1OTc5OTIsImV4cCI6MjA4MzE3Mzk5Mn0.Wqoj1RUjUhTmcx6E2r7WlNvjgmMy458aUeR3yN1Du3Y
+
+ service_role key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZiaWNieWNvdnJ6Y2Frd3dkYXFyIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2NzU5Nzk5MiwiZXhwIjoyMDgzMTczOTkyfQ.kqWH66ChOQfel_M9GYcemavrU90o-tAcDpLzLug1Bec
+
+ jwt secret: N/RVAOH5sf/Ze5EeW7zhsF/Llu7F+OyP+mQ1W4qi4h2d/5RefSVW/nooxDbdV7sgZeXThyR3C0lp0esyxn4z/w==
+
+
+anon public key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZiaWNieWNvdnJ6Y2Frd3dkYXFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc1OTc5OTIsImV4cCI6MjA4MzE3Mzk5Mn0.Wqoj1RUjUhTmcx6E2r7WlNvjgmMy458aUeR3yN1Du3Y
+
+url : https://vbicbycovrzcakwwdaqr.supabase.co
+
+https://github.com/Jamal-Chak/Moyo_trail.git  
