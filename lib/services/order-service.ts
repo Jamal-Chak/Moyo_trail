@@ -111,7 +111,9 @@ export class OrderService {
         // If order is cancelled or refunded, release inventory
         if (status === 'CANCELLED' || status === 'REFUNDED') {
             for (const item of order.items) {
-                await this.releaseInventory(item.productId, item.quantity)
+                if (item.productId) {
+                    await this.releaseInventory(item.productId, item.quantity)
+                }
             }
         }
 
@@ -239,13 +241,15 @@ export class OrderService {
         }
 
         for (const item of order.items) {
-            await prisma.inventory.update({
-                where: { productId: item.productId },
-                data: {
-                    quantity: { decrement: item.quantity },
-                    reserved: { decrement: item.quantity },
-                },
-            })
+            if (item.productId) {
+                await prisma.inventory.update({
+                    where: { productId: item.productId },
+                    data: {
+                        quantity: { decrement: item.quantity },
+                        reserved: { decrement: item.quantity },
+                    },
+                })
+            }
         }
     }
 }

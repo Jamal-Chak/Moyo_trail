@@ -13,7 +13,8 @@ export default function TermsPage() {
                         <p>
                             Welcome to MOYO Trail. These terms and conditions outline the
                             rules and regulations for the use of MOYO Trail&apos;s website and
-                            services.
+                            services. This website and its services are provided in accordance with
+                            the Electronic Communications and Transactions Act (ECTA) of South Africa.
                         </p>
                         <p>
                             By accessing this website, we assume you accept these terms and
@@ -107,7 +108,7 @@ export default function TermsPage() {
                         <h2>10. Contact Information</h2>
                         <p>
                             If you have any questions about these Terms & Conditions, please
-                            contact us at info@moyotrail.africa
+                            contact us at info@moyotrail.co.za
                         </p>
                     </section>
 

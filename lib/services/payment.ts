@@ -1,9 +1,21 @@
 import Flutterwave from 'flutterwave-node-v3';
 
-const flw = new Flutterwave(
-    process.env.NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY!,
-    process.env.FLUTTERWAVE_SECRET_KEY!
-);
+// Lazy initialization to prevent build errors when keys are not set
+let flwInstance: typeof Flutterwave.prototype | null = null;
+
+function getFlutterwaveClient() {
+    if (flwInstance) return flwInstance;
+
+    const publicKey = process.env.NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY;
+    const secretKey = process.env.FLUTTERWAVE_SECRET_KEY;
+
+    if (!publicKey || !secretKey) {
+        return null;
+    }
+
+    flwInstance = new Flutterwave(publicKey, secretKey);
+    return flwInstance;
+}
 
 export interface PaymentInitData {
     orderId: string;
@@ -28,6 +40,15 @@ export async function initializeFlutterwavePayment(
     data: PaymentInitData
 ): Promise<PaymentResponse> {
     try {
+        const flw = getFlutterwaveClient();
+
+        if (!flw) {
+            return {
+                status: 'error',
+                message: 'Payment gateway not configured. Please contact support.',
+            };
+        }
+
         const payload = {
             tx_ref: `MOYO-${data.orderId}-${Date.now()}`,
             amount: data.amount.toString(),
@@ -83,6 +104,12 @@ export async function verifyFlutterwavePayment(
     currency?: string;
 }> {
     try {
+        const flw = getFlutterwaveClient();
+
+        if (!flw) {
+            return { success: false };
+        }
+
         const response = await flw.Transaction.verify({ id: transactionId });
 
         if (

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingCart, Menu, X, Search } from "lucide-react";
+import { ShoppingCart, Menu, X, Search, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/lib/store/cart-store";
 import { UserMenu } from "@/components/auth/user-menu";
@@ -14,6 +14,7 @@ export function Header() {
     const navigation = [
         { name: "Home", href: "/" },
         { name: "Shop", href: "/shop" },
+        { name: "Guides", href: "/blog" },
         { name: "About", href: "/about" },
         { name: "Contact", href: "/contact" },
     ];
@@ -49,6 +50,13 @@ export function Header() {
                     </Button>
 
                     <UserMenu />
+
+                    <Link href="/wishlist">
+                        <Button variant="ghost" size="icon">
+                            <Heart className="h-5 w-5" />
+                            <span className="sr-only">Wishlist</span>
+                        </Button>
+                    </Link>
 
                     <Link href="/cart">
                         <Button variant="ghost" size="icon" className="relative">

@@ -204,7 +204,7 @@ export default function ShippingPolicyPage() {
                     </p>
                     <ol>
                         <li>Take photos of the damaged packaging and product</li>
-                        <li>Contact us within 48 hours at support@moyotrail.africa</li>
+                        <li>Contact us within 48 hours at support@moyotrail.co.za</li>
                         <li>Do not discard packaging until claim is resolved</li>
                     </ol>
 
@@ -249,8 +249,8 @@ export default function ShippingPolicyPage() {
                         For any shipping-related questions:
                     </p>
                     <address className="not-italic">
-                        <strong>Email:</strong> shipping@moyotrail.africa<br />
-                        <strong>Phone:</strong> +27 XX XXX XXXX<br />
+                        <strong>Email:</strong> shipping@moyotrail.co.za<br />
+                        <strong>Phone:</strong> +27 11 234 5678<br />
                         <strong>Hours:</strong> Monday - Friday, 9:00 AM - 5:00 PM SAST
                     </address>
                 </section>

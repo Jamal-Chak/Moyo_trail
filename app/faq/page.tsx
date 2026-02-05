@@ -14,8 +14,52 @@ export const metadata: Metadata = {
 };
 
 export default function FAQPage() {
+    // FAQ Schema for SEO
+    const faqSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: [
+            {
+                '@type': 'Question',
+                name: 'What payment methods do you accept?',
+                acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'We accept multiple payment methods including Paystack (South Africa), Flutterwave (Africa), Credit/Debit Cards (Visa, Mastercard), and international cards via Stripe.'
+                }
+            },
+            {
+                '@type': 'Question',
+                name: 'Which countries do you ship to?',
+                acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'We currently ship to South Africa, Zimbabwe, Kenya, Nigeria, Botswana, Namibia, Zambia, and Tanzania.'
+                }
+            },
+            {
+                '@type': 'Question',
+                name: 'What is your return policy?',
+                acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'We offer a 30-day return guarantee. Items must be unused, in original condition with tags attached.'
+                }
+            },
+            {
+                '@type': 'Question',
+                name: 'Are your products tested in African conditions?',
+                acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'Yes! All our gear is carefully selected and tested in real African environments - from the Kalahari Desert to the peaks of Kilimanjaro.'
+                }
+            }
+        ]
+    };
+
     return (
         <div className="mx-auto max-w-4xl px-4 py-12 lg:px-8">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+            />
             <div className="mb-12 text-center">
                 <h1 className="font-heading text-4xl font-bold tracking-tight">
                     Frequently Asked Questions

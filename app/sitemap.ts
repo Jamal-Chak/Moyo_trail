@@ -1,101 +1,51 @@
-import { MetadataRoute } from "next";
-import { products, categories } from "@/lib/data/products";
+import { MetadataRoute } from 'next';
+import { prisma } from '@/lib/db';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moyotrail.africa";
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://moyotrail.co.za';
+
+    // Fetch all products
+    const products = await prisma.product.findMany({
+        select: { slug: true, updatedAt: true },
+    });
+
+    // Fetch all blog posts
+    const posts = await (prisma as any).post.findMany({
+        select: { slug: true, updatedAt: true },
+    });
 
     // Static pages
-    const staticPages: MetadataRoute.Sitemap = [
-        {
-            url: baseUrl,
-            lastModified: new Date(),
-            changeFrequency: "daily",
-            priority: 1,
-        },
-        {
-            url: `${baseUrl}/shop`,
-            lastModified: new Date(),
-            changeFrequency: "daily",
-            priority: 0.9,
-        },
-        {
-            url: `${baseUrl}/about`,
-            lastModified: new Date(),
-            changeFrequency: "monthly",
-            priority: 0.8,
-        },
-        {
-            url: `${baseUrl}/contact`,
-            lastModified: new Date(),
-            changeFrequency: "monthly",
-            priority: 0.7,
-        },
-        {
-            url: `${baseUrl}/faq`,
-            lastModified: new Date(),
-            changeFrequency: "weekly",
-            priority: 0.7,
-        },
-        {
-            url: `${baseUrl}/cart`,
-            lastModified: new Date(),
-            changeFrequency: "weekly",
-            priority: 0.5,
-        },
-        {
-            url: `${baseUrl}/checkout`,
-            lastModified: new Date(),
-            changeFrequency: "weekly",
-            priority: 0.5,
-        },
-        {
-            url: `${baseUrl}/shipping`,
-            lastModified: new Date(),
-            changeFrequency: "monthly",
-            priority: 0.6,
-        },
-        // Legal pages
-        {
-            url: `${baseUrl}/legal/privacy`,
-            lastModified: new Date(),
-            changeFrequency: "yearly",
-            priority: 0.4,
-        },
-        {
-            url: `${baseUrl}/legal/terms`,
-            lastModified: new Date(),
-            changeFrequency: "yearly",
-            priority: 0.4,
-        },
-        {
-            url: `${baseUrl}/legal/shipping-policy`,
-            lastModified: new Date(),
-            changeFrequency: "monthly",
-            priority: 0.5,
-        },
-        {
-            url: `${baseUrl}/legal/refund-policy`,
-            lastModified: new Date(),
-            changeFrequency: "monthly",
-            priority: 0.5,
-        },
-    ];
-
-    // Product pages
-    const productPages: MetadataRoute.Sitemap = products.map((product) => ({
-        url: `${baseUrl}/shop/${product.slug}`,
+    const staticPages = [
+        '',
+        '/shop',
+        '/blog',
+        '/cart',
+        '/wishlist',
+        '/shipping',
+        '/legal/privacy',
+        '/legal/terms',
+    ].map((route) => ({
+        url: `${baseUrl}${route}`,
         lastModified: new Date(),
-        changeFrequency: "weekly" as const,
-        priority: 0.8,
+        changeFrequency: 'weekly' as const,
+        priority: route === '' ? 1 : 0.8,
     }));
 
-    // Category pages
-    const categoryPages: MetadataRoute.Sitemap = categories.map((category) => ({
-        url: `${baseUrl}/shop?category=${category.slug}`,
-        lastModified: new Date(),
-        changeFrequency: "daily" as const,
+    // Product pages
+    const productPages = products.map((product) => ({
+        url: `${baseUrl}/shop/${product.slug}`,
+        lastModified: product.updatedAt,
+        changeFrequency: 'daily' as const,
         priority: 0.7,
     }));
 
-    return [...staticPages, ...productPages, ...categoryPages];
+    // Blog pages
+    const blogPages = posts.map((post: any) => ({
+        url: `${baseUrl}/blog/${post.slug}`,
+        lastModified: post.updatedAt,
+        changeFrequency: 'monthly' as const,
+        priority: 0.6,
+    }));
+
+    return [...staticPages, ...productPages, ...blogPages];
 }

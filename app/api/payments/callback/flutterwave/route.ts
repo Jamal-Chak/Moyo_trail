@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { verifyFlutterwavePayment } from '@/lib/services/payment';
+import { InventoryService } from '@/lib/services/inventory';
 
 export async function GET(request: NextRequest) {
     try {
@@ -25,8 +26,24 @@ export async function GET(request: NextRequest) {
             );
         }
 
-        // Update order and payment status
+        // Fetch order with items to update inventory
+        const order = await prisma.order.findUnique({
+            where: { id: verification.orderId },
+            include: { items: true }
+        });
 
+        if (order && order.paymentStatus !== 'COMPLETED') {
+            // Finalize inventory deduction
+            const orderItems = order.items
+                .filter(item => item.productId !== null)
+                .map(item => ({
+                    productId: item.productId!,
+                    quantity: item.quantity
+                }));
+            await InventoryService.completeInventoryDeduction(orderItems);
+        }
+
+        // Update order and payment status
         const payment = await prisma.payment.findFirst({
             where: { transactionId: transaction_id }
         });

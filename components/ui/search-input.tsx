@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Search } from "lucide-react";
+import { Suspense } from "react";
+import { Search, Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +11,7 @@ export interface SearchInputProps
     debounceMs?: number;
 }
 
-export function SearchInput({
+function SearchInputInner({
     debounceMs = 300,
     className,
     ...props
@@ -71,5 +72,30 @@ export function SearchInput({
                 {...props}
             />
         </div>
+    );
+}
+
+function SearchInputFallback({ className }: { className?: string }) {
+    return (
+        <div className={cn("relative", className)}>
+            <Loader2 className="absolute left-2.5 top-2.5 h-4 w-4 animate-spin text-neutral-500 dark:text-neutral-400" />
+            <input
+                type="search"
+                className={cn(
+                    "flex h-9 w-full rounded-md border border-neutral-200 bg-white px-9 py-1 text-sm shadow-sm transition-colors placeholder:text-neutral-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-800 dark:bg-neutral-950 dark:placeholder:text-neutral-400",
+                    className
+                )}
+                placeholder="Search products..."
+                disabled
+            />
+        </div>
+    );
+}
+
+export function SearchInput(props: SearchInputProps) {
+    return (
+        <Suspense fallback={<SearchInputFallback className={props.className} />}>
+            <SearchInputInner {...props} />
+        </Suspense>
     );
 }

@@ -1,26 +1,27 @@
-import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
-import { prisma } from '@/lib/db'
-import { ProductForm } from '@/components/admin/product-form'
+import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+import prisma from '@/lib/prisma';
+import { ProductForm } from '@/components/admin/product-form';
 
 export default async function EditProductPage({
     params,
 }: {
-    params: { id: string }
+    params: Promise<{ id: string }>
 }) {
-    const supabase = await createClient()
+    const { id } = await params;
+    const supabase = await createClient();
 
     const {
         data: { user },
-    } = await supabase.auth.getUser()
+    } = await supabase.auth.getUser();
 
     if (!user) {
-        redirect('/auth/login?redirect=/admin/products')
+        redirect('/auth/login?redirect=/admin/products');
     }
 
     const [product, categories] = await Promise.all([
         prisma.product.findUnique({
-            where: { id: params.id },
+            where: { id },
             include: {
                 category: true,
                 inventory: true,
@@ -31,10 +32,10 @@ export default async function EditProductPage({
                 name: 'asc',
             },
         }),
-    ])
+    ]);
 
     if (!product) {
-        redirect('/admin/products')
+        redirect('/admin/products');
     }
 
     return (
@@ -48,5 +49,5 @@ export default async function EditProductPage({
 
             <ProductForm product={product} categories={categories} />
         </div>
-    )
+    );
 }

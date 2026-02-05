@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Instagram, Facebook, Twitter } from "lucide-react";
+import { NewsletterForm } from "../newsletter/newsletter-form";
 
 export function Footer() {
     const currentYear = new Date().getFullYear();
@@ -85,8 +86,16 @@ export function Footer() {
 
                     {/* Company */}
                     <div>
-                        <h3 className="mb-4 font-semibold">Company</h3>
+                        <h3 className="mb-4 font-semibold">Support</h3>
                         <ul className="space-y-2 text-sm">
+                            <li>
+                                <Link
+                                    href="/blog"
+                                    className="text-muted-foreground transition-colors hover:text-foreground line-clamp-1"
+                                >
+                                    Adventure Guides
+                                </Link>
+                            </li>
                             <li>
                                 <Link
                                     href="/about"
@@ -152,6 +161,14 @@ export function Footer() {
                             </li>
                         </ul>
                     </div>
+                </div>
+
+                <div className="mt-12 rounded-2xl bg-primary/5 p-8 text-center sm:p-12">
+                    <h3 className="text-xl font-bold mb-2">Join the Adventure</h3>
+                    <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+                        Sign up for our newsletter to receive expert gear tips and special offers. Get 10% off your first order!
+                    </p>
+                    <NewsletterForm />
                 </div>
 
                 <div className="mt-12 border-t pt-8 text-center text-sm text-muted-foreground">

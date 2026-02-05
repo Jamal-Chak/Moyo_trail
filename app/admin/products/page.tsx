@@ -20,6 +20,9 @@ export default async function AdminProductsPage() {
         include: {
             category: true,
             inventory: true,
+            images: {
+                take: 1,
+            }
         },
         orderBy: {
             createdAt: 'desc',
@@ -84,7 +87,7 @@ export default async function AdminProductsPage() {
                                             <div className="flex items-center gap-4">
                                                 {product.images[0] && (
                                                     <img
-                                                        src={product.images[0]}
+                                                        src={product.images[0].url}
                                                         alt={product.name}
                                                         className="w-12 h-12 rounded object-cover"
                                                     />
@@ -105,8 +108,8 @@ export default async function AdminProductsPage() {
                                         </td>
                                         <td className="px-6 py-4 text-sm">
                                             <span className={`${(product.inventory?.quantity || 0) < (product.inventory?.threshold || 10)
-                                                    ? 'text-red-600'
-                                                    : 'text-green-600'
+                                                ? 'text-red-600'
+                                                : 'text-green-600'
                                                 }`}>
                                                 {product.inventory?.quantity || 0}
                                             </span>
@@ -118,8 +121,8 @@ export default async function AdminProductsPage() {
                                         </td>
                                         <td className="px-6 py-4">
                                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${product.inStock
-                                                    ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400'
-                                                    : 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400'
+                                                ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400'
+                                                : 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400'
                                                 }`}>
                                                 {product.inStock ? 'In Stock' : 'Out of Stock'}
                                             </span>

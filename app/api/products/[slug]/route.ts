@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
+import { prisma } from '@/lib/db';
 
 export async function GET(
     request: NextRequest,
@@ -8,14 +8,37 @@ export async function GET(
     try {
         const { slug } = await params;
 
-        const product = await prisma.product.findUnique({
-            where: { slug },
+        // Try to find by slug first, then SKU
+        const product = await prisma.product.findFirst({
+            where: {
+                OR: [
+                    { slug: slug },
+                    { sku: slug }
+                ]
+            },
             include: {
                 category: {
                     select: {
                         name: true,
                         slug: true,
                     },
+                },
+                brand: {
+                    select: {
+                        name: true,
+                        slug: true,
+                        logo: true,
+                    },
+                },
+                images: {
+                    orderBy: {
+                        order: 'asc',
+                    },
+                },
+                variants: {
+                    where: {
+                        stock: { gt: 0 }
+                    }
                 },
                 inventory: {
                     select: {

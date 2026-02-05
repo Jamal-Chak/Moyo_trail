@@ -8,6 +8,7 @@ import { CheckCircle, Package, Truck, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/utils";
+import { trackEvent } from "@/lib/services/analytics";
 
 export default function OrderConfirmationPage() {
     const params = useParams();
@@ -22,6 +23,13 @@ export default function OrderConfirmationPage() {
                 if (response.ok) {
                     const data = await response.json();
                     setOrder(data);
+
+                    // Track Purchase
+                    trackEvent('PURCHASE', {
+                        orderId: data.id,
+                        value: data.total,
+                        currency: data.currency
+                    });
                 }
             } catch (error) {
                 console.error("Failed to fetch order:", error);
@@ -187,6 +195,42 @@ export default function OrderConfirmationPage() {
                 </CardContent>
             </Card>
 
+            {/* Banking Details for EFT */}
+            {order.paymentMethod === 'EFT' && (
+                <Card className="mb-6 border-primary/20 bg-primary/5">
+                    <CardHeader>
+                        <CardTitle className="text-primary">Banking Details</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="mb-4 text-sm text-muted-foreground">
+                            Please make an EFT payment to the following account using your Order ID as reference.
+                        </p>
+                        <div className="space-y-2 text-sm">
+                            <div className="flex justify-between border-b pb-2">
+                                <span className="font-medium">Bank Name:</span>
+                                <span>First National Bank</span>
+                            </div>
+                            <div className="flex justify-between border-b pb-2">
+                                <span className="font-medium">Account Name:</span>
+                                <span>MOYO Trail</span>
+                            </div>
+                            <div className="flex justify-between border-b pb-2">
+                                <span className="font-medium">Account Number:</span>
+                                <span>62345678901</span>
+                            </div>
+                            <div className="flex justify-between border-b pb-2">
+                                <span className="font-medium">Branch Code:</span>
+                                <span>250655</span>
+                            </div>
+                            <div className="flex justify-between font-bold text-primary">
+                                <span>Reference:</span>
+                                <span>{order.id.slice(0, 8).toUpperCase()}</span>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
+
             {/* Next Steps */}
             <Card>
                 <CardHeader>
@@ -202,12 +246,23 @@ export default function OrderConfirmationPage() {
                             </p>
                         </div>
                     </div>
+                    {order.paymentMethod === 'EFT' && (
+                        <div className="flex items-start gap-3">
+                            <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">!</div>
+                            <div>
+                                <p className="font-semibold">Proof of Payment</p>
+                                <p className="text-sm text-muted-foreground">
+                                    Please send proof of payment to payments@moyotrail.africa
+                                </p>
+                            </div>
+                        </div>
+                    )}
                     <div className="flex items-start gap-3">
                         <Truck className="h-5 w-5 text-primary" />
                         <div>
                             <p className="font-semibold">Shipping Updates</p>
                             <p className="text-sm text-muted-foreground">
-                                You'll receive shipping updates via email
+                                You'll receive shipping updates via email once your order is {order.paymentMethod === 'EFT' ? 'verified and ' : ''}dispatched
                             </p>
                         </div>
                     </div>

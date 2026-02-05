@@ -16,7 +16,7 @@ export function generateMetadata({
     type = "website",
 }: MetadataParams): Metadata {
     const siteName = "MOYO Trail";
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moyotrail.africa";
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://moyotrail.co.za";
     const fullUrl = `${siteUrl}${path}`;
     const fullTitle = title.includes(siteName) ? title : `${title} | ${siteName}`;
 
@@ -24,13 +24,13 @@ export function generateMetadata({
         title: fullTitle,
         description,
         keywords: [
-            "outdoor gear",
-            "camping equipment",
+            "outdoor gear South Africa",
+            "camping equipment South Africa",
             "African adventure",
             "tents",
             "backpacks",
             "hiking gear",
-            "South Africa",
+            "Moyo Trail",
             "overlanding",
         ],
         authors: [{ name: "MOYO Trail" }],
@@ -97,13 +97,13 @@ export function generateOrganizationSchema() {
         "@type": "Organization",
         name: "MOYO Trail",
         description: "Premium African outdoor gear built for African landscapes",
-        url: "https://moyotrail.africa",
-        logo: "https://moyotrail.africa/logo.png",
+        url: "https://moyotrail.co.za",
+        logo: "https://moyotrail.co.za/logo.png",
         contactPoint: {
             "@type": "ContactPoint",
-            telephone: "+27-XX-XXX-XXXX",
+            telephone: "+27-11-234-5678",
             contactType: "customer service",
-            areaServed: ["ZA", "ZW", "KE", "NG"],
+            areaServed: ["ZA", "BW", "NA", "ZW"],
             availableLanguage: ["en"],
         },
         sameAs: [

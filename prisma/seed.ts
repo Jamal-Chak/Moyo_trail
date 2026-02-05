@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { categories, products } from '../lib/data/products';
+import { blogPosts } from '../lib/data/blog';
 
 const prisma = new PrismaClient();
 
@@ -14,16 +15,20 @@ async function main() {
     await prisma.review.deleteMany();
     await prisma.inventory.deleteMany();
     await prisma.product.deleteMany();
+    await (prisma as any).category.updateMany({ data: { parentId: null } });
     await prisma.category.deleteMany();
     await prisma.address.deleteMany();
     await prisma.user.deleteMany();
+    await (prisma as any).post.deleteMany();
+    await (prisma as any).wishlistItem.deleteMany();
 
-    // Seed categories
+    // Seed categories (ordered to handle parentId)
     console.log('📁 Seeding categories...');
     const categoryMap = new Map();
 
-    for (const cat of categories) {
-        const category = await prisma.category.create({
+    // First seed parent categories (those without parentId)
+    for (const cat of categories.filter(c => !c.parentId)) {
+        const category = await (prisma as any).category.create({
             data: {
                 name: cat.name,
                 slug: cat.slug,
@@ -31,8 +36,28 @@ async function main() {
                 image: cat.image,
             },
         });
-        categoryMap.set(cat.slug, category.id);
-        console.log(`  ✓ Created category: ${cat.name}`);
+        categoryMap.set(cat.id, category.id);
+        console.log(`  ✓ Created parent category: ${cat.name}`);
+    }
+
+    // Then seed sub-categories
+    for (const cat of categories.filter(c => c.parentId)) {
+        const parentId = categoryMap.get(cat.parentId);
+        if (!parentId) {
+            console.warn(`  ⚠ Parent category not found for sub-category: ${cat.name}`);
+            continue;
+        }
+        const category = await (prisma as any).category.create({
+            data: {
+                name: cat.name,
+                slug: cat.slug,
+                description: cat.description,
+                image: cat.image,
+                parentId: parentId,
+            },
+        });
+        categoryMap.set(cat.id, category.id);
+        console.log(`  ✓ Created sub-category: ${cat.name} (Parent: ${cat.parentId})`);
     }
 
     // Seed products
@@ -51,11 +76,19 @@ async function main() {
                 description: prod.description,
                 price: prod.price,
                 currency: prod.currency,
-                images: prod.images,
                 inStock: prod.inStock,
                 featured: prod.featured,
+                shippingInfo: prod.shippingInfo,
+                returnInfo: prod.returnInfo,
                 specs: prod.specs || {},
                 categoryId: categoryId,
+                images: {
+                    create: prod.images.map((url, index) => ({
+                        url,
+                        order: index,
+                        altText: prod.name
+                    }))
+                }
             },
         });
 
@@ -71,11 +104,24 @@ async function main() {
         console.log(`  ✓ Created product: ${prod.name}`);
     }
 
+    // Seed Blog Posts
+    console.log('📝 Seeding blog posts...');
+    for (const post of blogPosts) {
+        await (prisma as any).post.create({
+            data: {
+                title: post.title,
+                slug: post.slug,
+                excerpt: post.excerpt,
+                content: post.content,
+                image: post.image,
+                author: post.author,
+                published: true,
+            },
+        });
+        console.log(`  ✓ Created post: ${post.title}`);
+    }
+
     console.log('✅ Seeding completed successfully!');
-    console.log(`📊 Summary:`);
-    console.log(`   - ${categories.length} categories`);
-    console.log(`   - ${products.length} products`);
-    console.log(`   - ${products.length} inventory records`);
 }
 
 main()

@@ -1,13 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, Suspense } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { login } from '../actions'
 import { Button } from '@/components/ui/button'
-import { LogIn } from 'lucide-react'
+import { LogIn, Loader2 } from 'lucide-react'
 
-export default function LoginPage() {
+function LoginForm() {
     const searchParams = useSearchParams()
     const redirect = searchParams.get('redirect') || ''
     const [error, setError] = useState<string | null>(null)
@@ -20,23 +20,13 @@ export default function LoginPage() {
         const result = await login(formData)
 
         if (result?.error) {
-            setError(result.error)
+            setError(result.error || null)
             setLoading(false)
         }
     }
 
     return (
-        <div className="bg-white dark:bg-neutral-800 rounded-2xl shadow-xl p-8">
-            <div className="text-center mb-8">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-                    <LogIn className="w-8 h-8 text-primary" />
-                </div>
-                <h1 className="text-3xl font-bold mb-2">Welcome Back</h1>
-                <p className="text-neutral-600 dark:text-neutral-400">
-                    Sign in to your MOYO Trail account
-                </p>
-            </div>
-
+        <>
             {error && (
                 <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
                     <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
@@ -107,6 +97,34 @@ export default function LoginPage() {
                     </Link>
                 </p>
             </div>
+        </>
+    )
+}
+
+function LoginFormFallback() {
+    return (
+        <div className="flex justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+    )
+}
+
+export default function LoginPage() {
+    return (
+        <div className="bg-white dark:bg-neutral-800 rounded-2xl shadow-xl p-8">
+            <div className="text-center mb-8">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
+                    <LogIn className="w-8 h-8 text-primary" />
+                </div>
+                <h1 className="text-3xl font-bold mb-2">Welcome Back</h1>
+                <p className="text-neutral-600 dark:text-neutral-400">
+                    Sign in to your MOYO Trail account
+                </p>
+            </div>
+
+            <Suspense fallback={<LoginFormFallback />}>
+                <LoginForm />
+            </Suspense>
         </div>
     )
 }

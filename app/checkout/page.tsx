@@ -7,14 +7,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useCartStore } from "@/lib/store/cart-store";
 import { formatCurrency } from "@/lib/utils";
-import {
-    shippingCountries,
-    calculateShipping,
-} from "@/lib/utils/shipping";
+import { calculateShipping, COUNTRIES, getRegionByCountry } from "@/lib/shipping";
+import { DeliveryInfo } from "@/components/checkout/delivery-info";
 
 export default function CheckoutPage() {
     const { items, getTotalPrice, clearCart } = useCartStore();
     const [selectedCountry, setSelectedCountry] = useState("ZA");
+    const [paymentMethod, setPaymentMethod] = useState("FLUTTERWAVE");
     const [isProcessing, setIsProcessing] = useState(false);
     const [error, setError] = useState("");
     const [formData, setFormData] = useState({
@@ -27,9 +26,44 @@ export default function CheckoutPage() {
         phone: "",
     });
 
+    const [couponCode, setCouponCode] = useState("");
+    const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
+    const [couponLoading, setCouponLoading] = useState(false);
+    const [couponError, setCouponError] = useState("");
+
     const subtotal = getTotalPrice();
-    const shipping = calculateShipping(selectedCountry);
-    const total = subtotal + shipping;
+    const region = getRegionByCountry(selectedCountry);
+    const shipping = calculateShipping(region, subtotal);
+    const discount = appliedCoupon ? appliedCoupon.discountAmount : 0;
+    const total = subtotal + shipping - discount;
+
+    const handleApplyCoupon = async () => {
+        if (!couponCode) return;
+        setCouponError("");
+        setCouponLoading(true);
+
+        try {
+            const response = await fetch("/api/coupons/validate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: couponCode, subtotal }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Failed to validate coupon");
+            }
+
+            setAppliedCoupon(data);
+            setCouponCode("");
+        } catch (err: any) {
+            setCouponError(err.message);
+            setAppliedCoupon(null);
+        } finally {
+            setCouponLoading(false);
+        }
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -56,6 +90,9 @@ export default function CheckoutPage() {
                         phone: formData.phone,
                         country: selectedCountry,
                     },
+                    paymentMethod,
+                    couponId: appliedCoupon?.couponId,
+                    discountAmount: discount,
                 }),
             });
 
@@ -66,7 +103,15 @@ export default function CheckoutPage() {
 
             const { orderId } = await orderResponse.json();
 
-            // Step 2: Initialize payment
+            // Step 2: Handle Payment
+            if (paymentMethod === 'EFT' || paymentMethod === 'COD') {
+                // For manual payments, skip gateway initialization
+                clearCart();
+                window.location.href = `/order-confirmation/${orderId}`;
+                return;
+            }
+
+            // Initialize Flutterwave payment
             const paymentResponse = await fetch("/api/payments/initialize", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -181,7 +226,7 @@ export default function CheckoutPage() {
                                         onChange={(e) => setSelectedCountry(e.target.value)}
                                         required
                                     >
-                                        {shippingCountries.map((country) => (
+                                        {COUNTRIES.map((country: { code: string; name: string }) => (
                                             <option key={country.code} value={country.code}>
                                                 {country.name}
                                             </option>
@@ -255,17 +300,66 @@ export default function CheckoutPage() {
                             </CardContent>
                         </Card>
 
+                        {/* Delivery Information */}
+                        <DeliveryInfo countryCode={selectedCountry} subtotal={subtotal} />
+
                         {/* Payment Information */}
                         <Card>
                             <CardHeader>
                                 <CardTitle>Payment Method</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <p className="text-sm text-muted-foreground">
-                                    Payment processing will be enabled when API keys are
-                                    configured. Supported methods: Paystack, Flutterwave, and
-                                    Stripe.
-                                </p>
+                                <div className="space-y-3">
+                                    <div className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-neutral-50 dark:hover:bg-neutral-800" onClick={() => setPaymentMethod('FLUTTERWAVE')}>
+                                        <input
+                                            type="radio"
+                                            id="flutterwave"
+                                            name="payment"
+                                            className="h-4 w-4"
+                                            checked={paymentMethod === 'FLUTTERWAVE'}
+                                            onChange={() => setPaymentMethod('FLUTTERWAVE')}
+                                        />
+                                        <label htmlFor="flutterwave" className="flex-1 cursor-pointer">
+                                            <span className="font-medium">Online Payment (Card/Bank)</span>
+                                            <p className="text-xs text-muted-foreground">Secure payment via Flutterwave</p>
+                                        </label>
+                                    </div>
+
+                                    <div className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-neutral-50 dark:hover:bg-neutral-800" onClick={() => setPaymentMethod('EFT')}>
+                                        <input
+                                            type="radio"
+                                            id="eft"
+                                            name="payment"
+                                            className="h-4 w-4"
+                                            checked={paymentMethod === 'EFT'}
+                                            onChange={() => setPaymentMethod('EFT')}
+                                        />
+                                        <label htmlFor="eft" className="flex-1 cursor-pointer">
+                                            <span className="font-medium">Manual EFT / Bank Transfer</span>
+                                            <p className="text-xs text-muted-foreground">Make payment directly to our bank account</p>
+                                        </label>
+                                    </div>
+
+                                    <div className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer hover:bg-neutral-50 dark:hover:bg-neutral-800" onClick={() => setPaymentMethod('COD')}>
+                                        <input
+                                            type="radio"
+                                            id="cod"
+                                            name="payment"
+                                            className="h-4 w-4"
+                                            checked={paymentMethod === 'COD'}
+                                            onChange={() => setPaymentMethod('COD')}
+                                        />
+                                        <label htmlFor="cod" className="flex-1 cursor-pointer">
+                                            <span className="font-medium">Cash on Delivery</span>
+                                            <p className="text-xs text-muted-foreground">Pay when your order arrives (ZAR only)</p>
+                                        </label>
+                                    </div>
+                                    {error && (
+                                        <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
+                                            {error}
+                                        </div>
+                                    )}
+                                </div>
                             </CardContent>
                         </Card>
                     </div>
@@ -284,7 +378,7 @@ export default function CheckoutPage() {
                                             <div key={item.id} className="flex gap-3">
                                                 <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-md bg-muted">
                                                     <Image
-                                                        src={item.images[0]}
+                                                        src={typeof item.images[0] === 'string' ? item.images[0] : item.images[0]?.url || '/placeholder.png'}
                                                         alt={item.name}
                                                         fill
                                                         className="object-cover"
@@ -315,6 +409,12 @@ export default function CheckoutPage() {
                                             <span className="text-muted-foreground">Shipping</span>
                                             <span>{formatCurrency(shipping)}</span>
                                         </div>
+                                        {appliedCoupon && (
+                                            <div className="flex justify-between text-sm text-green-600 font-medium">
+                                                <span>Discount ({appliedCoupon.code})</span>
+                                                <span>-{formatCurrency(discount)}</span>
+                                            </div>
+                                        )}
                                         <div className="border-t pt-2">
                                             <div className="flex justify-between font-bold">
                                                 <span>Total</span>
@@ -323,6 +423,38 @@ export default function CheckoutPage() {
                                                 </span>
                                             </div>
                                         </div>
+                                    </div>
+
+                                    {/* Coupon Input */}
+                                    <div className="space-y-2 pt-2 border-t">
+                                        <label className="text-xs font-semibold uppercase text-muted-foreground">Promo Code</label>
+                                        <div className="flex gap-2">
+                                            <Input
+                                                placeholder="Enter code"
+                                                value={couponCode}
+                                                onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                                                className="h-9"
+                                            />
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={handleApplyCoupon}
+                                                disabled={couponLoading || !couponCode}
+                                            >
+                                                {couponLoading ? "..." : "Apply"}
+                                            </Button>
+                                        </div>
+                                        {couponError && <p className="text-[10px] text-red-500">{couponError}</p>}
+                                        {appliedCoupon && (
+                                            <button
+                                                type="button"
+                                                className="text-[10px] text-red-500 underline"
+                                                onClick={() => setAppliedCoupon(null)}
+                                            >
+                                                Remove coupon
+                                            </button>
+                                        )}
                                     </div>
 
                                     <Button type="submit" className="w-full" size="lg">

@@ -1,12 +1,15 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { CartItem, Product } from "../types";
+import { ShippingRegion } from "../shipping";
 
 interface CartStore {
     items: CartItem[];
+    selectedRegion: ShippingRegion;
     addItem: (product: Product) => void;
     removeItem: (productId: string) => void;
     updateQuantity: (productId: string, quantity: number) => void;
+    setRegion: (region: ShippingRegion) => void;
     clearCart: () => void;
     getTotalItems: () => number;
     getTotalPrice: () => number;
@@ -16,6 +19,7 @@ export const useCartStore = create<CartStore>()(
     persist(
         (set, get) => ({
             items: [],
+            selectedRegion: 'ZA',
 
             addItem: (product: Product) => {
                 const items = get().items;
@@ -49,6 +53,10 @@ export const useCartStore = create<CartStore>()(
                         item.id === productId ? { ...item, quantity } : item
                     ),
                 });
+            },
+
+            setRegion: (region: ShippingRegion) => {
+                set({ selectedRegion: region });
             },
 
             clearCart: () => {

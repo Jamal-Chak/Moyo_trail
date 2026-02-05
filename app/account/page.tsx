@@ -1,16 +1,21 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/auth'
+import { prisma } from '@/lib/db'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { User, Package, MapPin, LogOut } from 'lucide-react'
 import { logout } from '../auth/actions'
 
 export default async function AccountPage() {
-    const supabase = await createClient()
+    const session = await getSession()
 
-    const {
-        data: { user },
-    } = await supabase.auth.getUser()
+    if (!session?.userId) {
+        redirect('/auth/login')
+    }
+
+    const user = await prisma.user.findUnique({
+        where: { id: session.userId }
+    })
 
     if (!user) {
         redirect('/auth/login')
@@ -30,7 +35,7 @@ export default async function AccountPage() {
                             </div>
                             <div>
                                 <h2 className="text-xl font-semibold">
-                                    {user.user_metadata?.name || 'User'}
+                                    {user.name || 'User'}
                                 </h2>
                                 <p className="text-neutral-600 dark:text-neutral-400">
                                     {user.email}

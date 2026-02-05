@@ -58,7 +58,7 @@ export default function RefundPolicyPage() {
                     <h3>Step 1: Initiate Return</h3>
                     <p>Contact us within 30 days of delivery:</p>
                     <ul>
-                        <li>Email: returns@moyotrail.africa</li>
+                        <li>Email: returns@moyotrail.co.za</li>
                         <li>Include your order number</li>
                         <li>Specify reason for return</li>
                         <li>Indicate if you want refund or exchange</li>
@@ -181,7 +181,7 @@ export default function RefundPolicyPage() {
                         <li>
                             Contact us within <strong>48 hours</strong> of delivery
                         </li>
-                        <li>Email photos of damage to support@moyotrail.africa</li>
+                        <li>Email: support@moyotrail.co.za</li>
                         <li>Include order number and item description</li>
                     </ul>
 
@@ -234,7 +234,7 @@ export default function RefundPolicyPage() {
                     <h3>9.1 Before Shipping</h3>
                     <p>
                         Orders can be cancelled before shipping at no charge. Contact
-                        us immediately at orders@moyotrail.africa.
+                        us immediately at orders@moyotrail.co.za.
                     </p>
 
                     <h3>9.2 After Shipping</h3>
@@ -248,8 +248,8 @@ export default function RefundPolicyPage() {
                     <h2>10. Contact Returns Department</h2>
                     <p>Questions about returns or refunds?</p>
                     <address className="not-italic">
-                        <strong>Email:</strong> returns@moyotrail.africa<br />
-                        <strong>Phone:</strong> +27 XX XXX XXXX<br />
+                        <strong>Email:</strong> returns@moyotrail.co.za<br />
+                        <strong>Phone:</strong> +27 11 234 5678<br />
                         <strong>Hours:</strong> Monday - Friday, 9:00 AM - 5:00 PM SAST
                     </address>
                 </section>

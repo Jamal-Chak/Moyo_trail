@@ -1,58 +1,39 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
-import { orderService } from '@/lib/services/order-service';
+import { prisma } from '@/lib/db';
 import { initializeFlutterwavePayment } from '@/lib/services/payment';
 
 export async function POST(request: NextRequest) {
     try {
-        const supabase = await createClient();
+        const { orderId } = await request.json();
 
-        // Check if user is authenticated
-        const {
-            data: { user },
-        } = await supabase.auth.getUser();
-
-        if (!user) {
+        if (!orderId) {
             return NextResponse.json(
-                { error: 'Unauthorized' },
-                { status: 401 }
-            );
-        }
-
-        const { items, address, shippingCost } = await request.json();
-
-        // Validate input
-        if (!items || items.length === 0) {
-            return NextResponse.json(
-                { error: 'No items in order' },
+                { error: 'Order ID is required' },
                 { status: 400 }
             );
         }
 
-        if (!address) {
-            return NextResponse.json(
-                { error: 'Shipping address is required' },
-                { status: 400 }
-            );
-        }
-
-        // Create order
-        const order = await orderService.createOrder({
-            userId: user.id,
-            items,
-            address,
-            shippingCost: shippingCost || 0,
-            tax: 0,
+        // Fetch order details
+        const order = await prisma.order.findUnique({
+            where: { id: orderId },
+            include: { user: true, address: true }
         });
+
+        if (!order) {
+            return NextResponse.json(
+                { error: 'Order not found' },
+                { status: 404 }
+            );
+        }
 
         // Initialize Flutterwave payment
         const paymentResponse = await initializeFlutterwavePayment({
             orderId: order.id,
             amount: order.total,
             currency: order.currency,
-            customerEmail: user.email!,
-            customerName: user.user_metadata?.name || address.fullName,
-            customerPhone: address.phone,
+            customerEmail: order.user?.email || 'guest@example.com',
+            customerName: order.address?.fullName || 'Guest Customer',
+            customerPhone: order.address?.phone,
         });
 
         if (paymentResponse.status === 'error') {
@@ -63,21 +44,24 @@ export async function POST(request: NextRequest) {
         }
 
         // Create payment record
-        await orderService.createPayment({
-            orderId: order.id,
-            amount: order.total,
-            currency: order.currency,
-            status: 'PROCESSING',
-            gateway: 'flutterwave',
-            transactionId: paymentResponse.transactionId,
+        await prisma.payment.create({
+            data: {
+                orderId: order.id,
+                amount: order.total,
+                currency: order.currency,
+                status: 'PROCESSING',
+                gateway: 'flutterwave',
+                transactionId: paymentResponse.transactionId,
+            }
         });
 
         // Update order payment status
-        await orderService.updateOrderStatus({
-            orderId: order.id,
-            status: 'PENDING',
-            paymentStatus: 'PROCESSING',
-            paymentIntentId: paymentResponse.transactionId,
+        await prisma.order.update({
+            where: { id: order.id },
+            data: {
+                paymentStatus: 'PROCESSING',
+                paymentIntentId: paymentResponse.transactionId,
+            }
         });
 
         return NextResponse.json({

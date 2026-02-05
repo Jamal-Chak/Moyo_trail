@@ -1,14 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { calculateShipping } from '@/lib/utils/shipping';
+import { calculateShipping, getRegionByCountry } from '@/lib/shipping';
+import { InventoryService } from '@/lib/services/inventory';
+import type { CreateOrderRequest, OrderItemData } from '@/lib/types/order';
 
 export async function POST(request: NextRequest) {
     try {
-        const body = await request.json();
+        const body = await request.json() as CreateOrderRequest;
         const {
-            items, // Array of { productId, quantity }
+            items,
             shippingAddress,
             email,
+            paymentMethod = 'CARD',
+            couponId,
+            discountAmount = 0,
         } = body;
 
         // Validate items
@@ -19,15 +24,23 @@ export async function POST(request: NextRequest) {
             );
         }
 
+        // Check Stock Availability
+        const stockCheck = await InventoryService.checkStockAvailability(items);
+        if (!stockCheck.available) {
+            return NextResponse.json(
+                { error: 'Some items are no longer available in the requested quantity' },
+                { status: 400 }
+            );
+        }
+
         // Get products and calculate totals
         let subtotal = 0;
-        const orderItems = [];
+        const orderItems: OrderItemData[] = [];
 
         for (const item of items) {
             const product = await prisma.product.findUnique({
                 where: { id: item.productId },
-                include: { inventory: true },
-            });
+            }) as any;
 
             if (!product) {
                 return NextResponse.json(
@@ -36,7 +49,7 @@ export async function POST(request: NextRequest) {
                 );
             }
 
-            if (!product.inStock || (product.inventory && product.inventory.quantity < item.quantity)) {
+            if (!product.inStock) {
                 return NextResponse.json(
                     { error: `Product out of stock: ${product.name}` },
                     { status: 400 }
@@ -51,13 +64,36 @@ export async function POST(request: NextRequest) {
                 quantity: item.quantity,
                 price: product.price,
                 name: product.name,
-                image: product.images[0],
+                image: product.images?.[0]?.url || null,
             });
         }
 
         // Calculate shipping
-        const shippingCost = calculateShipping(shippingAddress.country);
-        const total = subtotal + shippingCost;
+        const region = getRegionByCountry(shippingAddress.country);
+        const shippingCost = calculateShipping(region, subtotal);
+
+        // Re-calculate and verify discount server-side
+        let verifiedDiscount = 0;
+        if (couponId) {
+            const coupon = await prisma.coupon.findUnique({
+                where: { id: couponId }
+            });
+            if (coupon && coupon.active) {
+                if (coupon.discountType === 'PERCENTAGE') {
+                    verifiedDiscount = (subtotal * coupon.discountValue) / 100;
+                } else {
+                    verifiedDiscount = coupon.discountValue;
+                }
+
+                // Increment usage count
+                await prisma.coupon.update({
+                    where: { id: couponId },
+                    data: { usageCount: { increment: 1 } }
+                });
+            }
+        }
+
+        const total = subtotal + shippingCost - verifiedDiscount;
 
         // Create or get user (simplified - in production use proper auth)
         let user = await prisma.user.findUnique({
@@ -68,7 +104,7 @@ export async function POST(request: NextRequest) {
             user = await prisma.user.create({
                 data: {
                     email,
-                    name: `${shippingAddress.firstName} ${shippingAddress.lastName}`,
+                    name: `${shippingAddress.firstName || 'Customer'} ${shippingAddress.lastName || ''}`.trim(),
                 },
             });
         }
@@ -77,14 +113,17 @@ export async function POST(request: NextRequest) {
         const address = await prisma.address.create({
             data: {
                 userId: user.id,
-                fullName: `${shippingAddress.firstName} ${shippingAddress.lastName}`,
-                phone: shippingAddress.phone,
-                addressLine1: shippingAddress.address,
+                fullName: `${shippingAddress.firstName || 'Customer'} ${shippingAddress.lastName || ''}`.trim(),
+                phone: shippingAddress.phone || '',
+                addressLine1: shippingAddress.address || shippingAddress.street,
                 city: shippingAddress.city,
-                postalCode: shippingAddress.postalCode,
+                postalCode: shippingAddress.postalCode || shippingAddress.zipCode,
                 country: shippingAddress.country,
             },
         });
+
+        // Reserve Inventory
+        await InventoryService.reserveInventory(items);
 
         // Create order
         const order = await prisma.order.create({
@@ -97,6 +136,9 @@ export async function POST(request: NextRequest) {
                 currency: 'ZAR',
                 status: 'PENDING',
                 paymentStatus: 'PENDING',
+                paymentMethod,
+                couponId: couponId || null,
+                discountAmount: verifiedDiscount,
                 items: {
                     create: orderItems,
                 },

@@ -8,9 +8,20 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useCartStore } from "@/lib/store/cart-store";
 import { formatCurrency } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import { calculateShipping, SHIPPING_RULES, ShippingRegion } from "@/lib/shipping";
+import { Select } from "@/components/ui/select";
 
 export default function CartPage() {
-    const { items, updateQuantity, removeItem, getTotalPrice } = useCartStore();
+    const { items, updateQuantity, removeItem, getTotalPrice, selectedRegion, setRegion } = useCartStore();
+
+    const subtotal = getTotalPrice();
+    const shippingFee = calculateShipping(selectedRegion, subtotal);
+    const total = subtotal + shippingFee;
+
+    const shippingOptions = Object.values(SHIPPING_RULES).map(rule => ({
+        value: rule.region,
+        label: rule.label
+    }));
 
     if (items.length === 0) {
         return (
@@ -46,7 +57,7 @@ export default function CartPage() {
                                     <div className="flex gap-4">
                                         <div className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-md bg-muted">
                                             <Image
-                                                src={item.images[0]}
+                                                src={typeof item.images[0] === 'string' ? item.images[0] : item.images[0]?.url || '/placeholder.png'}
                                                 alt={item.name}
                                                 fill
                                                 className="object-cover"
@@ -132,23 +143,46 @@ export default function CartPage() {
                             <h2 className="mb-4 font-heading text-xl font-bold">
                                 Order Summary
                             </h2>
-                            <div className="space-y-3">
+                            <div className="space-y-4">
                                 <div className="flex justify-between text-sm">
                                     <span className="text-muted-foreground">Subtotal</span>
                                     <span className="font-medium">
-                                        {formatCurrency(getTotalPrice())}
+                                        {formatCurrency(subtotal)}
                                     </span>
                                 </div>
-                                <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Shipping</span>
-                                    <span className="text-sm">Calculated at checkout</span>
+
+                                <div className="space-y-2">
+                                    <label className="text-xs font-semibold uppercase text-muted-foreground">
+                                        Shipping Destination
+                                    </label>
+                                    <Select
+                                        value={selectedRegion}
+                                        onValueChange={(val) => setRegion(val as ShippingRegion)}
+                                        options={shippingOptions}
+                                        className="w-full"
+                                    />
+                                    {SHIPPING_RULES[selectedRegion].freeThreshold && subtotal < SHIPPING_RULES[selectedRegion].freeThreshold! && (
+                                        <p className="text-[10px] text-primary">
+                                            Add {formatCurrency(SHIPPING_RULES[selectedRegion].freeThreshold! - subtotal)} more for free shipping in SA!
+                                        </p>
+                                    )}
                                 </div>
-                                <div className="border-t pt-3">
-                                    <div className="flex justify-between">
-                                        <span className="font-semibold">Total</span>
-                                        <span className="font-bold text-primary">
-                                            {formatCurrency(getTotalPrice())}
-                                        </span>
+
+                                <div className="flex justify-between text-sm">
+                                    <span className="text-muted-foreground">Shipping Fee</span>
+                                    <span className={shippingFee === 0 ? "text-green-600 font-medium" : "font-medium"}>
+                                        {shippingFee === 0 ? "FREE" : formatCurrency(shippingFee)}
+                                    </span>
+                                </div>
+                                <div className="border-t pt-4">
+                                    <div className="flex justify-between items-baseline">
+                                        <span className="font-bold text-lg">Total</span>
+                                        <div className="text-right">
+                                            <span className="font-bold text-2xl text-primary">
+                                                {formatCurrency(total)}
+                                            </span>
+                                            <p className="text-[10px] text-muted-foreground">VAT Included</p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

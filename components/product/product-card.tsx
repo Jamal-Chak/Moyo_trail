@@ -9,6 +9,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Product } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import { useCartStore } from "@/lib/store/cart-store";
+import { WishlistButton } from "./wishlist-button";
 
 interface ProductCardProps {
     product: Product;
@@ -27,7 +28,13 @@ export function ProductCard({ product }: ProductCardProps) {
             <Card className="group overflow-hidden transition-all hover:shadow-lg">
                 <div className="relative aspect-square overflow-hidden bg-muted">
                     <Image
-                        src={product.images[0]}
+                        src={
+                            product.images?.[0]
+                                ? (typeof product.images[0] === 'string'
+                                    ? product.images[0]
+                                    : product.images[0].url)
+                                : '/placeholder.png'
+                        }
                         alt={product.name}
                         fill
                         className="object-cover transition-transform duration-300 group-hover:scale-105"
@@ -38,6 +45,13 @@ export function ProductCard({ product }: ProductCardProps) {
                             Featured
                         </Badge>
                     )}
+                    <div className="absolute right-2 top-2 z-10">
+                        <WishlistButton
+                            productId={product.id}
+                            variant="icon"
+                            className="bg-background/80 backdrop-blur-sm hover:bg-background"
+                        />
+                    </div>
                     {!product.inStock && (
                         <div className="absolute inset-0 flex items-center justify-center bg-black/60">
                             <Badge variant="destructive" className="text-base px-4 py-2">

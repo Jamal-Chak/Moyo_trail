@@ -97,7 +97,7 @@ export default function PrivacyPage() {
                             <li>Withdraw consent for marketing communications</li>
                         </ul>
                         <p>
-                            To exercise these rights, contact us at privacy@moyotrail.africa
+                            To exercise these rights, contact us at privacy@moyotrail.co.za
                         </p>
                     </section>
 
@@ -142,7 +142,7 @@ export default function PrivacyPage() {
                             us:
                         </p>
                         <ul>
-                            <li>Email: privacy@moyotrail.africa</li>
+                            <li>Email: privacy@moyotrail.co.za</li>
                             <li>Phone: +27 11 234 5678</li>
                             <li>Address: 123 Adventure Street, Johannesburg, 2000, South Africa</li>
                         </ul>

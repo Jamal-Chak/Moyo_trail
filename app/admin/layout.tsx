@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { prisma } from '@/lib/db'
 
 export default async function AdminLayout({
     children,
@@ -16,9 +17,16 @@ export default async function AdminLayout({
         redirect('/auth/login?redirect=/admin')
     }
 
-    // TODO: Check if user has admin role
-    // For now, any authenticated user can access admin
-    // In production, add role-based access control
+    // Check if user has admin role
+    const dbUser = await (prisma as any).user.findUnique({
+        where: { email: user.email },
+        select: { role: true }
+    })
+
+    if (!dbUser || dbUser.role !== 'ADMIN') {
+        // Redirect non-admin users to unauthorized page
+        redirect('/unauthorized')
+    }
 
     return (
         <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950">
@@ -66,6 +74,30 @@ export default async function AdminLayout({
                             className="border-b-2 border-transparent px-4 py-3 text-sm font-medium hover:border-primary hover:text-primary transition"
                         >
                             Inventory
+                        </a>
+                        <a
+                            href="/admin/bundles"
+                            className="border-b-2 border-transparent px-4 py-3 text-sm font-medium hover:border-primary hover:text-primary transition text-orange-500 font-bold"
+                        >
+                            Bundles
+                        </a>
+                        <a
+                            href="/admin/coupons"
+                            className="border-b-2 border-transparent px-4 py-3 text-sm font-medium hover:border-primary hover:text-primary transition"
+                        >
+                            Coupons
+                        </a>
+                        <a
+                            href="/admin/abandoned-carts"
+                            className="border-b-2 border-transparent px-4 py-3 text-sm font-medium hover:border-primary hover:text-primary transition"
+                        >
+                            Abandoned
+                        </a>
+                        <a
+                            href="/admin/analytics"
+                            className="border-b-2 border-transparent px-4 py-3 text-sm font-medium hover:border-primary hover:text-primary transition text-primary font-bold"
+                        >
+                            Intelligence
                         </a>
                     </div>
                 </div>

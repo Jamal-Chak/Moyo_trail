@@ -1,16 +1,20 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { ArrowLeft, Package, DollarSign, Tag } from 'lucide-react'
 
 export default async function AdminOrdersPage() {
-    const supabase = await createClient()
+    const session = await getSession()
 
-    const {
-        data: { user },
-    } = await supabase.auth.getUser()
+    if (!session?.userId) {
+        redirect('/auth/login?redirect=/admin/orders')
+    }
+
+    const user = await prisma.user.findUnique({
+        where: { id: session.userId }
+    })
 
     if (!user) {
         redirect('/auth/login?redirect=/admin/orders')
@@ -75,24 +79,24 @@ export default async function AdminOrdersPage() {
                                 <div className="flex items-center gap-2">
                                     <span
                                         className={`px-3 py-1 rounded-full text-xs font-medium ${order.status === 'DELIVERED'
-                                                ? 'bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400'
-                                                : order.status === 'SHIPPED'
-                                                    ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400'
-                                                    : order.status === 'PROCESSING'
-                                                        ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400'
-                                                        : order.status === 'CANCELLED'
-                                                            ? 'bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400'
-                                                            : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300'
+                                            ? 'bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400'
+                                            : order.status === 'SHIPPED'
+                                                ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400'
+                                                : order.status === 'PROCESSING'
+                                                    ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400'
+                                                    : order.status === 'CANCELLED'
+                                                        ? 'bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400'
+                                                        : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300'
                                             }`}
                                     >
                                         {order.status}
                                     </span>
                                     <span
                                         className={`px-3 py-1 rounded-full text-xs font-medium ${order.paymentStatus === 'COMPLETED'
-                                                ? 'bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400'
-                                                : order.paymentStatus === 'PROCESSING'
-                                                    ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400'
-                                                    : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300'
+                                            ? 'bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400'
+                                            : order.paymentStatus === 'PROCESSING'
+                                                ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400'
+                                                : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300'
                                             }`}
                                     >
                                         Payment: {order.paymentStatus}
